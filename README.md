@@ -36,8 +36,19 @@ In alternativa usa direttamente Node.js `22.12.0` o superiore.
 
 ## Build
 
+Le pagine di luoghi, eventi e categorie vengono generate leggendo i dati dell'app da Supabase durante la build. Serve la chiave publishable (anon) del progetto, in sola lettura:
+
 ```bash
+cp .env.example .env   # poi inserisci SUPABASE_KEY
 npm run build
+```
+
+Senza `SUPABASE_KEY` la build si ferma con un errore esplicito. Su Cloudflare Workers Builds la variabile va impostata tra le variabili di build del progetto. I dati vengono letti solo alla build: per aggiornare il sito dopo una modifica su Supabase serve una nuova build.
+
+Test delle funzioni di supporto:
+
+```bash
+npm test
 ```
 
 Il risultato statico viene generato in `dist/` e viene pubblicato tramite Cloudflare Workers Static Assets.
@@ -45,14 +56,16 @@ Il risultato statico viene generato in `dist/` e viene pubblicato tramite Cloudf
 ## Route
 
 - `/` — landing page
-- `/privacy-policy` — struttura predisposta per la privacy policy definitiva
-- `/termini-e-condizioni` — struttura predisposta per i termini e condizioni definitivi
+- `/luoghi/{slug}/` — un luogo (solo quelli con descrizione)
+- `/eventi/` e `/eventi/{slug}/` — elenco e dettaglio eventi (senza descrizione: `noindex`)
+- `/scopri/{categoria}/` — luoghi ed eventi per categoria
+- `/privacy-policy/` — privacy policy (unica fonte: `src/pages/privacy-policy.astro`)
+- `/termini-e-condizioni/` — termini di utilizzo (unica fonte: `src/pages/termini-e-condizioni.astro`)
 
-Le due pagine legali contengono soltanto placeholder editoriali e **non sono testi legali pronti alla pubblicazione**.
+- `/404.html` — pagina non trovata (servita da Cloudflare per ogni URL inesistente)
 
 ## Da completare prima della pubblicazione
 
-- Testi legali definitivi per Privacy policy e Termini e condizioni.
 - Verifica/aggiornamento dell'indirizzo email di contatto.
 - Eventuale logo ufficiale al posto del wordmark/mark CSS del prototipo.
 - Immagine Open Graph quando sarà disponibile un asset social definitivo.
